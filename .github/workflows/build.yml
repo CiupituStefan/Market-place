@@ -124,13 +124,13 @@ jobs:
       - name: Publish the scan to code scanning
         # Fork pull requests get a read-only token; their results stay in the job log.
         if: always() && hashFiles('.sarif/image.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: .sarif/image.sarif
           category: trivy-image-${{ matrix.image }}${{ matrix.environment && format('-{0}', matrix.environment) || '' }}
 
       - name: Keep the SBOM
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-${{ matrix.image }}${{ matrix.environment && format('-{0}', matrix.environment) || '' }}
           path: sbom.cdx.json
@@ -138,7 +138,7 @@ jobs:
 
       - name: AWS credentials (GitHub OIDC, no stored keys)
         if: env.PUSH == 'true'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_BUILD_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -146,7 +146,7 @@ jobs:
       - name: Log in to ECR
         if: env.PUSH == 'true'
         id: ecr
-        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
       - name: Push (tags are immutable; a re-run skips images already pushed)
         if: env.PUSH == 'true'
